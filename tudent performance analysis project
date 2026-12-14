@@ -1,0 +1,731 @@
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..709373e[m
+[1m--- /dev/null[m
+[1m+++ b/.gitignore[m
+[36m@@ -0,0 +1,9 @@[m
+[32m+[m[32m__pycache__/[m
+[32m+[m[32m*.py[cod][m
+[32m+[m[32m.ipynb_checkpoints/[m
+[32m+[m[32m.venv/[m
+[32m+[m[32mvenv/[m
+[32m+[m[32m.env[m
+[32m+[m[32m.DS_Store[m
+[32m+[m[32mThumbs.db[m
+[32m+[m[32m*.log[m
+[1mdiff --git a/README.md b/README.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e545e13[m
+[1m--- /dev/null[m
+[1m+++ b/README.md[m
+[36m@@ -0,0 +1,41 @@[m
+[32m+[m[32m# University Student Performance Analysis and ML Data Preparation System[m
+[32m+[m
+[32m+[m[32m## Purpose[m
+[32m+[m[32mThis PFAI minor assignment analyzes a 15-record student performance dataset, creates the five required visualizations, prepares a Pass/Fail target, and creates a reproducible train/test split. No machine learning model is trained.[m
+[32m+[m
+[32m+[m[32mThe included student records are **sample data created for this assignment demonstration**. Replace them only if your instructor provides an approved dataset.[m
+[32m+[m
+[32m+[m[32m## Tools and libraries[m
+[32m+[m[32m- Python 3[m
+[32m+[m[32m- Pandas[m
+[32m+[m[32m- Matplotlib[m
+[32m+[m[32m- Scikit-learn[m
+[32m+[m[32m- Jupyter Notebook[m
+[32m+[m
+[32m+[m[32m## Project files[m
+[32m+[m[32m- `Student_Performance_Analysis.ipynb` — complete notebook for Parts 1–6.[m
+[32m+[m[32m- `student_data.csv` — sample student dataset.[m
+[32m+[m[32m- `graphs/` — five generated PNG graphs.[m
+[32m+[m[32m- `requirements.txt` — required Python packages.[m
+[32m+[m[32m- `.gitignore` — excludes cache and temporary files.[m
+[32m+[m
+[32m+[m[32m## Features[m
+[32m+[m[32m1. Dataset creation and basic analysis.[m
+[32m+[m[32m2. Five required student-performance graphs.[m
+[32m+[m[32m3. Evidence-based interpretation.[m
+[32m+[m[32m4. Pass/Fail target and feature/target selection.[m
+[32m+[m[32m5. Train/test split with `test_size=0.25` and `random_state=42`.[m
+[32m+[m[32m6. Git and GitHub setup instructions.[m
+[32m+[m
+[32m+[m[32m## Run instructions[m
+[32m+[m[32m1. Open this folder in VS Code or upload it to Google Colab.[m
+[32m+[m[32m2. Install dependencies:[m
+[32m+[m[32m   ```bash[m
+[32m+[m[32m   pip install -r requirements.txt[m
+[32m+[m[32m   ```[m
+[32m+[m[32m3. Open `Student_Performance_Analysis.ipynb`.[m
+[32m+[m[32m4. Run the notebook cells from top to bottom.[m
+[32m+[m[32m5. The notebook saves `student_data.csv` and the five graph PNG files in the working directory. In this project folder, the supplied graph copies are also in `graphs/`.[m
+[32m+[m
+[32m+[m[32m## Important[m
+[32m+[m[32mThis assignment prepares data for a future machine-learning task. It does not fit or train a model.[m
+[1mdiff --git a/Student_Performance_Analysis.ipynb b/Student_Performance_Analysis.ipynb[m
+[1mnew file mode 100644[m
+[1mindex 0000000..162778c[m
+[1m--- /dev/null[m
+[1m+++ b/Student_Performance_Analysis.ipynb[m
+[36m@@ -0,0 +1,610 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "cells": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# University Student Performance Analysis and ML Data Preparation System\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "**Course:** Programming Fundamentals for Artificial Intelligence (PFAI)  \n",[m
+[32m+[m[32m        "**Assignment:** Minor Assignment  \n",[m
+[32m+[m[32m        "**Project:** Student Performance Analysis, ML Data Preparation & GitHub Version Control\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "This notebook completes Parts 1–6 of the assignment. The included 15-row dataset is a sample dataset created for demonstrating the required analysis. Replace it with approved real student data if your instructor has provided one. No machine learning model is trained in this assignment.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 1: Dataset Creation and Basic Analysis\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Create a Pandas DataFrame with at least 15 student records and the seven required columns. The dataset is also saved as `student_data.csv`.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "import pandas as pd\n",[m
+[32m+[m[32m        "import matplotlib.pyplot as plt\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Create the student dataset\n",[m
+[32m+[m[32m        "student_records = [\n",[m
+[32m+[m[32m        "    [1001, \"Ayesha Khan\", 92, 4.5, 88, 85, 89],\n",[m
+[32m+[m[32m        "    [1002, \"Ali Ahmed\", 78, 3.0, 72, 68, 70],\n",[m
+[32m+[m[32m        "    [1003, \"Sara Malik\", 85, 5.0, 91, 90, 94],\n",[m
+[32m+[m[32m        "    [1004, \"Usman Shah\", 68, 2.0, 55, 58, 52],\n",[m
+[32m+[m[32m        "    [1005, \"Hina Noor\", 95, 6.0, 96, 93, 97],\n",[m
+[32m+[m[32m        "    [1006, \"Bilal Khan\", 72, 2.5, 61, 64, 59],\n",[m
+[32m+[m[32m        "    [1007, \"Zainab Ali\", 88, 4.0, 84, 82, 86],\n",[m
+[32m+[m[32m        "    [1008, \"Hamza Iqbal\", 61, 1.5, 48, 50, 45],\n",[m
+[32m+[m[32m        "    [1009, \"Mariam Asif\", 81, 3.5, 78, 75, 80],\n",[m
+[32m+[m[32m        "    [1010, \"Ahmed Raza\", 74, 2.8, 66, 62, 65],\n",[m
+[32m+[m[32m        "    [1011, \"Fatima Zahra\", 98, 6.5, 94, 96, 98],\n",[m
+[32m+[m[32m        "    [1012, \"Omar Farooq\", 70, 2.2, 57, 60, 58],\n",[m
+[32m+[m[32m        "    [1013, \"Noor Hassan\", 90, 5.2, 89, 87, 91],\n",[m
+[32m+[m[32m        "    [1014, \"Daniyal Akram\", 83, 3.8, 75, 79, 77],\n",[m
+[32m+[m[32m        "    [1015, \"Iqra Javed\", 66, 1.8, 52, 55, 54]\n",[m
+[32m+[m[32m        "]\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "column_names = [\n",[m
+[32m+[m[32m        "    \"Student_ID\", \"Student_Name\", \"Attendance\", \"Study_Hours\",\n",[m
+[32m+[m[32m        "    \"Assignment_Marks\", \"Quiz_Marks\", \"Final_Marks\"\n",[m
+[32m+[m[32m        "]\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "df = pd.DataFrame(student_records, columns=column_names)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Save the dataset as a CSV file\n",[m
+[32m+[m[32m        "df.to_csv(\"student_data.csv\", index=False)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"Complete student dataset:\")\n",[m
+[32m+[m[32m        "display(df)\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "print(\"First five records:\")\n",[m
+[32m+[m[32m        "display(df.head())\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"Average final marks:\", round(df[\"Final_Marks\"].mean(), 2))\n",[m
+[32m+[m[32m        "print(\"Highest final marks:\", df[\"Final_Marks\"].max())\n",[m
+[32m+[m[32m        "print(\"Lowest final marks:\", df[\"Final_Marks\"].min())\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nDataset shape (rows, columns):\", df.shape)\n",[m
+[32m+[m[32m        "print(\"\\\\nColumn names:\")\n",[m
+[32m+[m[32m        "print(df.columns.tolist())\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nData types:\")\n",[m
+[32m+[m[32m        "print(df.dtypes)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nMissing values in each column:\")\n",[m
+[32m+[m[32m        "print(df.isnull().sum())\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 2: Student Performance Visualization\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "The following cells create exactly five graphs with the chart types, colors, markers, sizes, widths, and bins specified in the assignment. Each graph is saved as a PNG file in the current project folder.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Graph 1: Line chart of students' final marks\n",[m
+[32m+[m[32m        "plt.figure(figsize=(11, 5))\n",[m
+[32m+[m[32m        "plt.plot(\n",[m
+[32m+[m[32m        "    df[\"Student_ID\"].astype(str),\n",[m
+[32m+[m[32m        "    df[\"Final_Marks\"],\n",[m
+[32m+[m[32m        "    color=\"green\",\n",[m
+[32m+[m[32m        "    marker=\"o\",\n",[m
+[32m+[m[32m        "    linestyle=\"--\",\n",[m
+[32m+[m[32m        "    label=\"Final Marks\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "plt.title(\"Students' Final Marks\")\n",[m
+[32m+[m[32m        "plt.xlabel(\"Student ID\")\n",[m
+[32m+[m[32m        "plt.ylabel(\"Final Marks\")\n",[m
+[32m+[m[32m        "plt.xticks(rotation=45)\n",[m
+[32m+[m[32m        "plt.grid(True, alpha=0.3)\n",[m
+[32m+[m[32m        "plt.legend()\n",[m
+[32m+[m[32m        "plt.tight_layout()\n",[m
+[32m+[m[32m        "plt.savefig(\"01_final_marks_line_chart.png\", dpi=150)\n",[m
+[32m+[m[32m        "plt.show()\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Graph 2: Vertical bar chart comparing final marks\n",[m
+[32m+[m[32m        "plt.figure(figsize=(12, 5))\n",[m
+[32m+[m[32m        "bars = plt.bar(\n",[m
+[32m+[m[32m        "    df[\"Student_ID\"].astype(str),\n",[m
+[32m+[m[32m        "    df[\"Final_Marks\"],\n",[m
+[32m+[m[32m        "    color=\"skyblue\",\n",[m
+[32m+[m[32m        "    width=0.6,\n",[m
+[32m+[m[32m        "    label=\"Final Marks\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "plt.title(\"Final Marks Comparison\")\n",[m
+[32m+[m[32m        "plt.xlabel(\"Student ID\")\n",[m
+[32m+[m[32m        "plt.ylabel(\"Final Marks\")\n",[m
+[32m+[m[32m        "plt.xticks(rotation=45)\n",[m
+[32m+[m[32m        "plt.grid(axis=\"y\", alpha=0.3)\n",[m
+[32m+[m[32m        "plt.legend()\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Display each student's final mark above the bar\n",[m
+[32m+[m[32m        "for bar in bars:\n",[m
+[32m+[m[32m        "    mark = bar.get_height()\n",[m
+[32m+[m[32m        "    plt.text(\n",[m
+[32m+[m[32m        "        bar.get_x() + bar.get_width() / 2,\n",[m
+[32m+[m[32m        "        mark + 1,\n",[m
+[32m+[m[32m        "        f\"{mark:.0f}\",\n",[m
+[32m+[m[32m        "        ha=\"center\",\n",[m
+[32m+[m[32m        "        va=\"bottom\",\n",[m
+[32m+[m[32m        "        fontsize=8\n",[m
+[32m+[m[32m        "    )\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "plt.tight_layout()\n",[m
+[32m+[m[32m        "plt.savefig(\"02_final_marks_vertical_bar_chart.png\", dpi=150)\n",[m
+[32m+[m[32m        "plt.show()\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Graph 3: Horizontal bar chart of attendance percentages\n",[m
+[32m+[m[32m        "plt.figure(figsize=(11, 6))\n",[m
+[32m+[m[32m        "plt.barh(\n",[m
+[32m+[m[32m        "    df[\"Student_Name\"],\n",[m
+[32m+[m[32m        "    df[\"Attendance\"],\n",[m
+[32m+[m[32m        "    color=\"orange\",\n",[m
+[32m+[m[32m        "    label=\"Attendance\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "plt.title(\"Student Attendance Percentages\")\n",[m
+[32m+[m[32m        "plt.xlabel(\"Attendance (%)\")\n",[m
+[32m+[m[32m        "plt.ylabel(\"Student Name\")\n",[m
+[32m+[m[32m        "plt.grid(axis=\"x\", alpha=0.3)\n",[m
+[32m+[m[32m        "plt.legend()\n",[m
+[32m+[m[32m        "plt.tight_layout()\n",[m
+[32m+[m[32m        "plt.savefig(\"03_attendance_horizontal_bar_chart.png\", dpi=150)\n",[m
+[32m+[m[32m        "plt.show()\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Graph 4: Scatter plot of study hours versus final marks\n",[m
+[32m+[m[32m        "plt.figure(figsize=(8, 6))\n",[m
+[32m+[m[32m        "plt.scatter(\n",[m
+[32m+[m[32m        "    df[\"Study_Hours\"],\n",[m
+[32m+[m[32m        "    df[\"Final_Marks\"],\n",[m
+[32m+[m[32m        "    color=\"red\",\n",[m
+[32m+[m[32m        "    marker=\"o\",\n",[m
+[32m+[m[32m        "    s=100,\n",[m
+[32m+[m[32m        "    label=\"Students\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "plt.title(\"Study Hours vs Final Marks\")\n",[m
+[32m+[m[32m        "plt.xlabel(\"Daily Study Hours\")\n",[m
+[32m+[m[32m        "plt.ylabel(\"Final Marks\")\n",[m
+[32m+[m[32m        "plt.grid(True, alpha=0.3)\n",[m
+[32m+[m[32m        "plt.legend()\n",[m
+[32m+[m[32m        "plt.tight_layout()\n",[m
+[32m+[m[32m        "plt.savefig(\"04_study_hours_vs_final_marks_scatter.png\", dpi=150)\n",[m
+[32m+[m[32m        "plt.show()\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Graph 5: Histogram of final marks with exactly five bins\n",[m
+[32m+[m[32m        "plt.figure(figsize=(8, 5))\n",[m
+[32m+[m[32m        "plt.hist(\n",[m
+[32m+[m[32m        "    df[\"Final_Marks\"],\n",[m
+[32m+[m[32m        "    bins=5,\n",[m
+[32m+[m[32m        "    color=\"purple\",\n",[m
+[32m+[m[32m        "    edgecolor=\"black\",\n",[m
+[32m+[m[32m        "    label=\"Final Marks\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "plt.title(\"Distribution of Final Marks\")\n",[m
+[32m+[m[32m        "plt.xlabel(\"Final Marks\")\n",[m
+[32m+[m[32m        "plt.ylabel(\"Number of Students\")\n",[m
+[32m+[m[32m        "plt.grid(axis=\"y\", alpha=0.3)\n",[m
+[32m+[m[32m        "plt.legend()\n",[m
+[32m+[m[32m        "plt.tight_layout()\n",[m
+[32m+[m[32m        "plt.savefig(\"05_final_marks_histogram.png\", dpi=150)\n",[m
+[32m+[m[32m        "plt.show()\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 3: Data Visualization and Interpretation\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Use the dataset and visualizations to identify the highest and lowest performers, students below the attendance threshold, the study-hours/final-marks relationship, and the most populated histogram interval. The observations below are calculated from this sample dataset.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Identify the highest- and lowest-performing students\n",[m
+[32m+[m[32m        "highest_student = df.loc[df[\"Final_Marks\"].idxmax()]\n",[m
+[32m+[m[32m        "lowest_student = df.loc[df[\"Final_Marks\"].idxmin()]\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\n",[m
+[32m+[m[32m        "    f\"Highest performer: {highest_student['Student_Name']} \"\n",[m
+[32m+[m[32m        "    f\"(ID {highest_student['Student_ID']}) - \"\n",[m
+[32m+[m[32m        "    f\"{highest_student['Final_Marks']} marks\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "print(\n",[m
+[32m+[m[32m        "    f\"Lowest performer: {lowest_student['Student_Name']} \"\n",[m
+[32m+[m[32m        "    f\"(ID {lowest_student['Student_ID']}) - \"\n",[m
+[32m+[m[32m        "    f\"{lowest_student['Final_Marks']} marks\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Identify students with attendance below 75%\n",[m
+[32m+[m[32m        "low_attendance_students = df[df[\"Attendance\"] < 75]\n",[m
+[32m+[m[32m        "print(\"\\\\nStudents with attendance below 75%:\")\n",[m
+[32m+[m[32m        "display(low_attendance_students[[\"Student_ID\", \"Student_Name\", \"Attendance\"]])\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Calculate correlation for describing the relationship\n",[m
+[32m+[m[32m        "study_marks_correlation = df[\"Study_Hours\"].corr(df[\"Final_Marks\"])\n",[m
+[32m+[m[32m        "print(\"\\\\nCorrelation between study hours and final marks:\",\n",[m
+[32m+[m[32m        "      round(study_marks_correlation, 3))\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Identify the most populated interval using the same five-bin histogram\n",[m
+[32m+[m[32m        "histogram_counts, bin_edges = pd.cut(\n",[m
+[32m+[m[32m        "    df[\"Final_Marks\"],\n",[m
+[32m+[m[32m        "    bins=5,\n",[m
+[32m+[m[32m        "    retbins=True,\n",[m
+[32m+[m[32m        "    include_lowest=True\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "interval_counts = histogram_counts.value_counts().sort_index()\n",[m
+[32m+[m[32m        "most_populated_interval = interval_counts.idxmax()\n",[m
+[32m+[m[32m        "most_populated_count = interval_counts.max()\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nStudents in each final-marks interval:\")\n",[m
+[32m+[m[32m        "print(interval_counts)\n",[m
+[32m+[m[32m        "print(\n",[m
+[32m+[m[32m        "    f\"Most populated marks range: {most_populated_interval} \"\n",[m
+[32m+[m[32m        "    f\"with {most_populated_count} student(s)\"\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Print evidence-based observations from this sample dataset\n",[m
+[32m+[m[32m        "average_final_marks = df[\"Final_Marks\"].mean()\n",[m
+[32m+[m[32m        "below_75_count = len(low_attendance_students)\n",[m
+[32m+[m[32m        "pass_count = int((df[\"Final_Marks\"] >= 60).sum())\n",[m
+[32m+[m[32m        "fail_count = int((df[\"Final_Marks\"] < 60).sum())\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nEvidence-based observations:\")\n",[m
+[32m+[m[32m        "print(f\"1. The average final mark is {average_final_marks:.2f} out of 100.\")\n",[m
+[32m+[m[32m        "print(f\"2. {below_75_count} out of {len(df)} students have attendance below 75%.\")\n",[m
+[32m+[m[32m        "print(f\"3. The most populated histogram interval is {most_populated_interval}, \"\n",[m
+[32m+[m[32m        "      f\"containing {most_populated_count} students.\")\n",[m
+[32m+[m[32m        "print(f\"4. {pass_count} students meet the pass threshold and {fail_count} are below 60.\")\n",[m
+[32m+[m[32m        "print(f\"5. Study hours and final marks have a sample correlation of \"\n",[m
+[32m+[m[32m        "      f\"{study_marks_correlation:.3f}; this association does not establish causation.\")\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### Evidence-based observations\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "1. The highest and lowest final marks are identified from the dataset and printed above.\n",[m
+[32m+[m[32m        "2. The students listed in the attendance output have attendance strictly below 75%.\n",[m
+[32m+[m[32m        "3. The correlation coefficient describes the direction and strength of the linear association between study hours and final marks in this sample.\n",[m
+[32m+[m[32m        "4. The interval-count output identifies the final-marks range containing the most students.\n",[m
+[32m+[m[32m        "5. These results describe this dataset only. Correlation does not prove that additional study hours caused higher marks; other factors may also affect academic performance.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 4: Preparing Dataset for Machine Learning\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Create the binary `Pass` target: final marks of 60 or above are labelled 1 (Pass), and marks below 60 are labelled 0 (Fail). Select the four required input features and display `X` and `y` separately.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "# Create the Pass target column\n",[m
+[32m+[m[32m        "df[\"Pass\"] = (df[\"Final_Marks\"] >= 60).astype(int)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Select the required input features\n",[m
+[32m+[m[32m        "feature_columns = [\n",[m
+[32m+[m[32m        "    \"Attendance\",\n",[m
+[32m+[m[32m        "    \"Study_Hours\",\n",[m
+[32m+[m[32m        "    \"Assignment_Marks\",\n",[m
+[32m+[m[32m        "    \"Quiz_Marks\"\n",[m
+[32m+[m[32m        "]\n",[m
+[32m+[m[32m        "X = df[feature_columns]\n",[m
+[32m+[m[32m        "y = df[\"Pass\"]\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"Input features (X):\")\n",[m
+[32m+[m[32m        "display(X)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"Target variable (y):\")\n",[m
+[32m+[m[32m        "display(y)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"Pass column added to the dataset:\")\n",[m
+[32m+[m[32m        "display(df)\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "`X` contains the four input features that may be used by a future model. `y` contains the corresponding pass/fail labels. This assignment prepares the data only; it does not train a model.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 5: Training and Testing Data Preparation\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Split the features and target using the exact required settings: `test_size=0.25` and `random_state=42`. Verify the record counts and ensure that each feature split has a matching target split.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "from sklearn.model_selection import train_test_split\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "X_train, X_test, y_train, y_test = train_test_split(\n",[m
+[32m+[m[32m        "    X,\n",[m
+[32m+[m[32m        "    y,\n",[m
+[32m+[m[32m        "    test_size=0.25,\n",[m
+[32m+[m[32m        "    random_state=42\n",[m
+[32m+[m[32m        ")\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"X_train shape:\", X_train.shape)\n",[m
+[32m+[m[32m        "print(\"X_test shape:\", X_test.shape)\n",[m
+[32m+[m[32m        "print(\"y_train shape:\", y_train.shape)\n",[m
+[32m+[m[32m        "print(\"y_test shape:\", y_test.shape)\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nRecord counts:\")\n",[m
+[32m+[m[32m        "print(\"X_train records:\", len(X_train))\n",[m
+[32m+[m[32m        "print(\"X_test records:\", len(X_test))\n",[m
+[32m+[m[32m        "print(\"y_train records:\", len(y_train))\n",[m
+[32m+[m[32m        "print(\"y_test records:\", len(y_test))\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "# Verify that feature and target records match in each split\n",[m
+[32m+[m[32m        "assert len(X_train) == len(y_train), \"Training feature/target counts do not match.\"\n",[m
+[32m+[m[32m        "assert len(X_test) == len(y_test), \"Testing feature/target counts do not match.\"\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "print(\"\\\\nVerification successful: X_train matches y_train.\")\n",[m
+[32m+[m[32m        "print(\"Verification successful: X_test matches y_test.\")\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "Training and testing data are kept separate so that a future model can be developed using the training portion and evaluated on records it did not train on. In this assignment, the split is prepared and checked only. No model is fitted or trained.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Part 6: Git and GitHub – Version Control and Project Submission\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Create a local project folder named `Student_Performance_Analysis`. Place the notebook, CSV dataset, five graph PNG files, `README.md`, and `requirements.txt` inside it. The `.gitignore` file excludes cache and temporary files.\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "### 1. Check Git and configure your identity\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Run these commands in the VS Code terminal. Replace the example name and email with the name and email associated with your GitHub account.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "git --version\n",[m
+[32m+[m[32m        "git config --global user.name \"Your GitHub Name\"\n",[m
+[32m+[m[32m        "git config --global user.email \"your-email@example.com\"\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 2. Initialize the local repository and inspect its status\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "cd Student_Performance_Analysis\n",[m
+[32m+[m[32m        "git init\n",[m
+[32m+[m[32m        "git status\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 3. Stage the project and create the first meaningful commit\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "git add .\n",[m
+[32m+[m[32m        "git status\n",[m
+[32m+[m[32m        "git diff --staged\n",[m
+[32m+[m[32m        "git commit -m \"Add student performance analysis project\"\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 4. Make a small documented improvement and create the second commit\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "For example, add a short note to the README explaining that the dataset is a sample dataset and then save the file. After saving the README, run:\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "git add README.md\n",[m
+[32m+[m[32m        "git diff --staged\n",[m
+[32m+[m[32m        "git commit -m \"Clarify sample dataset and project instructions\"\n",[m
+[32m+[m[32m        "git log --oneline\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 5. Create and connect the GitHub repository\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "On GitHub, create a new repository named **Student_Performance_Analysis**. Do not initialize it with a README if you have already committed the local README. Replace `YOUR_GITHUB_USERNAME` with your GitHub username.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "git branch -M main\n",[m
+[32m+[m[32m        "git remote add origin https://github.com/YOUR_GITHUB_USERNAME/Student_Performance_Analysis.git\n",[m
+[32m+[m[32m        "git remote -v\n",[m
+[32m+[m[32m        "git push -u origin main\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 6. Verify the repository and commit history\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Open the repository page in your browser and confirm that the notebook, CSV, five graph images, README, requirements file, and `.gitignore` are present. Use these commands to inspect the local repository history and remote:\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "code",[m
+[32m+[m[32m      "execution_count": null,[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "outputs": [],[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "git status\n",[m
+[32m+[m[32m        "git log --oneline\n",[m
+[32m+[m[32m        "git show\n",[m
+[32m+[m[32m        "git branch\n",[m
+[32m+[m[32m        "git remote -v\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "### 7. Invite the instructor as a collaborator\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "Send the invitation to **malaikarajpoot523@gmail.com**:\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "1. Sign in to GitHub and open the `Student_Performance_Analysis` repository.\n",[m
+[32m+[m[32m        "2. Open **Settings**.\n",[m
+[32m+[m[32m        "3. Select **Collaborators** or **Collaborators and teams** in the sidebar.\n",[m
+[32m+[m[32m        "4. Find **Manage access** and select **Add people** or **Invite a collaborator**.\n",[m
+[32m+[m[32m        "5. Enter `malaikarajpoot523@gmail.com`.\n",[m
+[32m+[m[32m        "6. Select the correct account and send the invitation. If GitHub cannot find the account by email, ask the instructor for the GitHub username associated with that address.\n",[m
+[32m+[m[32m        "7. Confirm that the invitation is shown as pending/sent, or accepted.\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "The instructor must accept the invitation before collaborator access becomes active. Include a genuine screenshot of the invitation status in your submission. Never share your GitHub password or personal access token.\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "### Additional Git commands from the assignment\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "```bash\n",[m
+[32m+[m[32m        "git diff\n",[m
+[32m+[m[32m        "git pull\n",[m
+[32m+[m[32m        "git fetch\n",[m
+[32m+[m[32m        "git clone REPOSITORY_URL\n",[m
+[32m+[m[32m        "```\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "`git diff` shows unstaged changes. `git pull` retrieves and integrates remote changes. `git fetch` retrieves remote updates without integrating them. `git clone` copies an existing remote repository.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "cell_type": "markdown",[m
+[32m+[m[32m      "metadata": {},[m
+[32m+[m[32m      "source": [[m
+[32m+[m[32m        "## Submission Checklist\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "- [ ] Completed and executed notebook.\n",[m
+[32m+[m[32m        "- [ ] Dataset CSV file.\n",[m
+[32m+[m[32m        "- [ ] Five graph PNG files and screenshots of the graphs with their code.\n",[m
+[32m+[m[32m        "- [ ] Screenshots of dataset output and train/test split results.\n",[m
+[32m+[m[32m        "- [ ] `README.md`, `requirements.txt`, and `.gitignore`.\n",[m
+[32m+[m[32m        "- [ ] Git screenshots showing initialization, status, staging, two commits, remote setup, and successful push.\n",[m
+[32m+[m[32m        "- [ ] Working GitHub repository URL entered on the assignment's first page and included in the final submission.\n",[m
+[32m+[m[32m        "- [ ] Screenshot showing the instructor collaborator invitation as pending/sent or accepted.\n",[m
+[32m+[m[32m        "\n",[m
+[32m+[m[32m        "**Important:** The assignment explicitly prohibits model training. This notebook prepares `X`, `y`, and the train/test split only.\n"[m
+[32m+[m[32m      ][m
+[32m+[m[32m    }[m
+[32m+[m[32m  ],[m
+[32m+[m[32m  "metadata": {[m
+[32m+[m[32m    "kernelspec": {[m
+[32m+[m[32m      "display_name": "Python 3",[m
+[32m+[m[32m      "language": "python",[m
+[32m+[m[32m      "name": "python3"[m
+[32m+[m[32m    },[m
+[32m+[m[32m    "language_info": {[m
+[32m+[m[32m      "name": "python",[m
+[32m+[m[32m      "version": "3.13.5"[m
+[32m+[m[32m    }[m
+[32m+[m[32m  },[m
+[32m+[m[32m  "nbformat": 4,[m
+[32m+[m[32m  "nbformat_minor": 5[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/graphs/01_final_marks_line_chart.png b/graphs/01_final_marks_line_chart.png[m
+[1mnew file mode 100644[m
+[1mindex 0000000..a3fe246[m
+Binary files /dev/null and b/graphs/01_final_marks_line_chart.png differ
+[1mdiff --git a/graphs/02_final_marks_vertical_bar_chart.png b/graphs/02_final_marks_vertical_bar_chart.png[m
+[1mnew file mode 100644[m
+[1mindex 0000000..3b95a36[m
+Binary files /dev/null and b/graphs/02_final_marks_vertical_bar_chart.png differ
+[1mdiff --git a/graphs/03_attendance_horizontal_bar_chart.png b/graphs/03_attendance_horizontal_bar_chart.png[m
+[1mnew file mode 100644[m
+[1mindex 0000000..590aab7[m
+Binary files /dev/null and b/graphs/03_attendance_horizontal_bar_chart.png differ
+[1mdiff --git a/graphs/04_study_hours_vs_final_marks_scatter.png b/graphs/04_study_hours_vs_final_marks_scatter.png[m
+[1mnew file mode 100644[m
+[1mindex 0000000..6182928[m
+Binary files /dev/null and b/graphs/04_study_hours_vs_final_marks_scatter.png differ
+[1mdiff --git a/graphs/05_final_marks_histogram.png b/graphs/05_final_marks_histogram.png[m
+[1mnew file mode 100644[m
+[1mindex 0000000..63f9ceb[m
+Binary files /dev/null and b/graphs/05_final_marks_histogram.png differ
+[1mdiff --git a/requirements.txt b/requirements.txt[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0fc15d0[m
+[1m--- /dev/null[m
+[1m+++ b/requirements.txt[m
+[36m@@ -0,0 +1,4 @@[m
+[32m+[m[32mpandas[m
+[32m+[m[32mmatplotlib[m
+[32m+[m[32mscikit-learn[m
+[32m+[m[32mjupyter[m
+[1mdiff --git a/student_data.csv b/student_data.csv[m
+[1mnew file mode 100644[m
+[1mindex 0000000..0950989[m
+[1m--- /dev/null[m
+[1m+++ b/student_data.csv[m
+[36m@@ -0,0 +1,16 @@[m
+[32m+[m[32mStudent_ID,Student_Name,Attendance,Study_Hours,Assignment_Marks,Quiz_Marks,Final_Marks[m
+[32m+[m[32m1001,Ayesha Khan,92,4.5,88,85,89[m
+[32m+[m[32m1002,Ali Ahmed,78,3.0,72,68,70[m
+[32m+[m[32m1003,Sara Malik,85,5.0,91,90,94[m
+[32m+[m[32m1004,Usman Shah,68,2.0,55,58,52[m
+[32m+[m[32m1005,Hina Noor,95,6.0,96,93,97[m
+[32m+[m[32m1006,Bilal Khan,72,2.5,61,64,59[m
+[32m+[m[32m1007,Zainab Ali,88,4.0,84,82,86[m
+[32m+[m[32m1008,Hamza Iqbal,61,1.5,48,50,45[m
+[32m+[m[32m1009,Mariam Asif,81,3.5,78,75,80[m
+[32m+[m[32m1010,Ahmed Raza,74,2.8,66,62,65[m
+[32m+[m[32m1011,Fatima Zahra,98,6.5,94,96,98[m
+[32m+[m[32m1012,Omar Farooq,70,2.2,57,60,58[m
+[32m+[m[32m1013,Noor Hassan,90,5.2,89,87,91[m
+[32m+[m[32m1014,Daniyal Akram,83,3.8,75,79,77[m
+[32m+[m[32m1015,Iqra Javed,66,1.8,52,55,54[m
